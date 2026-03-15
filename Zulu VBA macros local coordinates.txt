@@ -1,0 +1,60 @@
+Sub local_coordinates
+	'Текущая активная карта
+	Set Doc = Zulu.ActiveMapDoc
+	'Активный слой текущей карты
+    Set Doc = Zulu.ActiveMapDoc
+	If TypeName(Doc) <> "IMapDoc" Then
+	MsgBox "Активный документ не является картой!"
+	End If
+
+	Set L = Doc.Layers.Active
+	Set Db = CreateObject("zb.database")
+	Db.Open L.ObjectTypes.Item(2).BaseName
+	'Список ключей объектов слоя
+	Set Keys = L.ElementKeys
+	'По всем объектам слоя
+	For i = 1 To Keys.Count
+	Set El = L.Elements.getElement(Keys.Item(i))
+	'Set RI Zulu.ActiveMapDoc. Layers.Item(16) "Ось координат находится в 16-м по порядку слое
+	Set El1 = L.Elements.getElement(42)
+	'Set R2 Zulu. ActiveMapDoc.Layers.Item(16)
+	Set E22 = L.Elements.getElement(44)
+	'MsgBox "L. Elements.getElement (Keys.Item(i)) = & L.Elements.getElement (Keys.Item(i))
+		'Если объект примитив
+		If El.TypeID = 2 Then
+			y = El.CalcDistance(El1, 0)
+			x = El.CalcDistance(E22, 0)
+			Db.UpdateBaseRecord Keys.Item(i), "x" + CHR(10) + "y", CStr(x) + CHR(10) + CStr(y), 0
+		End If
+	Next
+    
+	Db.Open L.ObjectTypes.Item(3).BaseName
+	Set Keys = L.ElementKeys
+	For i = 1 To Keys.Count
+	Set El = L.Elements.getElement(Keys.Item(i))
+	Set El1 = L.Elements.getElement(42)
+	Set E22 = L.Elements.getElement(44)
+	'MsgBox "L.Elements.getElement (Keys.Item(i)) - & L. Elements.getElement (Keys.Item(i))
+		If El.TypeID = 3 Then
+			y = El.CalcDistance(El1, 0)
+			x = El.CalcDistance(E22, 0)
+			Db.UpdateBaseRecord Keys.Item(i), "x" + CHR(10) + "y", CStr(x) + CHR(10) + CStr(y), 0
+		End If
+	Next
+    
+	Db.Open L.ObjectTypes.Item(1).BaseName
+	Set Keys = L.ElementKeys
+	For i = 1 To Keys.Count
+	Set El = L. Elements.getElement(Keys.Item(i))
+	Set El1 = L.Elements.getElement(42)
+	Set E22 = L.Elements.getElement(44)
+	'MsgBox "L.Elements.getElement (Keys.Item(i)) = " & L.Elements.getElement (Keys.Item(i))
+		If El.TypeID = 1 Then
+			y = El.CalcDistance(El1, 0)
+			x = El.CalcDistance(E22, 0)
+			Db.UpdateBaseRecord Keys.Item(i), "x" + CHR(10) + "y", CStr(x) + CHR (10) + CStr(y), 0
+		End If
+	Next
+
+MsgBox "Обновлено записей"
+End Sub
